@@ -1,0 +1,91 @@
+{% extends "dashboard_base.html" %}
+
+{% block title %}FinTrack - Metas Financeiras{% endblock %}
+
+{% block dashboard_content %}
+<div class="content-header">
+    <div class="header-row">
+        <div>
+            <h2>Metas Financeiras</h2>
+            <p class="welcome-text">Defina e acompanhe seus objetivos</p>
+        </div>
+        <a href="{{ url_for('goals.add') }}" class="btn btn-primary">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            Nova Meta
+        </a>
+    </div>
+</div>
+
+{% if goals %}
+<div class="goals-grid">
+    {% for goal in goals %}
+    <div class="goal-card">
+        <div class="goal-header">
+            <h3 class="goal-name">{{ goal.name }}</h3>
+            <div class="goal-actions">
+                <a href="{{ url_for('goals.edit', id=goal.id) }}" class="btn-icon btn-edit">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                    </svg>
+                </a>
+                <form action="{{ url_for('goals.delete', id=goal.id) }}" method="POST" class="inline-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn-icon btn-delete" onclick="return confirm('Tem certeza?')">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="3 6 5 6 21 6"></polyline>
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                        </svg>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="goal-values">
+            <div class="goal-current">
+                <span class="goal-label">Atual</span>
+                <span class="goal-amount">R$ {{ "%.2f"|format(goal.current_value) }}</span>
+            </div>
+            <div class="goal-target">
+                <span class="goal-label">Meta</span>
+                <span class="goal-amount">R$ {{ "%.2f"|format(goal.target_value) }}</span>
+            </div>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" style="width: {{ goal.progress }}%"></div>
+        </div>
+        <span class="progress-text">{{ "%.1f"|format(goal.progress) }}% concluído</span>
+
+        {% if goal.deadline %}
+        <div class="goal-deadline">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            <span>Prazo: {{ goal.deadline.strftime('%d/%m/%Y') }}</span>
+        </div>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">
+        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M12 8v8"></path>
+            <path d="M8 12h8"></path>
+        </svg>
+    </div>
+    <p>Nenhuma meta cadastrada</p>
+    <span>Crie sua primeira meta financeira!</span>
+    <a href="{{ url_for('goals.add') }}" class="btn btn-primary" style="margin-top: 20px;">
+        Criar Primeira Meta
+    </a>
+</div>
+{% endif %}
+{% endblock %}

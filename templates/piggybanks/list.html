@@ -1,0 +1,104 @@
+{% extends "dashboard_base.html" %}
+
+{% block title %}FinTrack - Cofrinhos{% endblock %}
+
+{% block dashboard_content %}
+<div class="content-header">
+    <div class="header-row">
+        <div>
+            <h2>Cofrinhos</h2>
+            <p class="welcome-text">Guarde seu dinheiro de forma inteligente</p>
+        </div>
+        <a href="{{ url_for('piggybanks.add') }}" class="btn btn-primary">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            Novo Cofrinho
+        </a>
+    </div>
+</div>
+
+<!-- Resumo -->
+<div class="piggy-summary">
+    <div class="piggy-summary-card">
+        <div class="piggy-summary-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+            </svg>
+        </div>
+        <div class="piggy-summary-content">
+            <span class="piggy-summary-label">Total Guardado</span>
+            <span class="piggy-summary-value">R$ {{ "%.2f"|format(total_guardado) }}</span>
+        </div>
+    </div>
+</div>
+
+{% if piggy_banks %}
+<div class="piggy-grid">
+    {% for pb in piggy_banks %}
+    <div class="piggy-card">
+        <div class="piggy-card-header">
+            <div class="piggy-icon">🐷</div>
+            <div class="piggy-actions">
+                <a href="{{ url_for('piggybanks.edit', id=pb.id) }}" class="btn-icon btn-edit">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                    </svg>
+                </a>
+                <form action="{{ url_for('piggybanks.delete', id=pb.id) }}" method="POST" class="inline-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn-icon btn-delete" onclick="return confirm('Tem certeza?')">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="3 6 5 6 21 6"></polyline>
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                        </svg>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <h3 class="piggy-name">{{ pb.name }}</h3>
+
+        <div class="piggy-values">
+            <div class="piggy-value-item">
+                <span class="piggy-label">Guardado</span>
+                <span class="piggy-amount saved">R$ {{ "%.2f"|format(pb.current_value) }}</span>
+            </div>
+            <div class="piggy-value-item">
+                <span class="piggy-label">Objetivo</span>
+                <span class="piggy-amount target">R$ {{ "%.2f"|format(pb.target_value) }}</span>
+            </div>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" style="width: {{ pb.progress }}%"></div>
+        </div>
+        <span class="progress-text">{{ "%.1f"|format(pb.progress) }}% concluído</span>
+
+        {% if pb.description %}
+        <p class="piggy-description">{{ pb.description }}</p>
+        {% endif %}
+
+        <div class="piggy-card-actions">
+            <a href="{{ url_for('piggybanks.view', id=pb.id) }}" class="btn btn-secondary btn-sm">
+                Ver Detalhes
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">
+        <span style="font-size: 64px;">🐷</span>
+    </div>
+    <p>Nenhum cofrinho criado</p>
+    <span>Crie seu primeiro cofrinho para guardar dinheiro!</span>
+    <a href="{{ url_for('piggybanks.add') }}" class="btn btn-primary" style="margin-top: 20px;">
+        Criar Primeiro Cofrinho
+    </a>
+</div>
+{% endif %}
+{% endblock %}

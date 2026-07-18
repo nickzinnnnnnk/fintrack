@@ -1,0 +1,70 @@
+{% extends "dashboard_base.html" %}
+
+{% block title %}FinTrack - {{ 'Editar' if transaction else 'Adicionar' }} {{ 'Receita' if tipo == 'receita' else 'Despesa' }}{% endblock %}
+
+{% block dashboard_content %}
+<div class="content-header">
+    <h2>{{ 'Editar' if transaction else 'Adicionar' }} {{ 'Receita' if tipo == 'receita' else 'Despesa' }}</h2>
+    <p class="welcome-text">Preencha os dados abaixo</p>
+</div>
+
+<div class="form-container">
+    <form method="POST" class="data-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label for="name">Nome *</label>
+                <input type="text" id="name" name="name" required value="{{ transaction.name if transaction else '' }}" placeholder="Ex: {{ 'Salário' if tipo == 'receita' else 'Aluguel' }}">
+            </div>
+
+            <div class="form-group">
+                <label for="value">Valor (R$) *</label>
+                <input type="number" id="value" name="value" step="0.01" min="0.01" required value="{{ "%.2f"|format(transaction.value) if transaction else '' }}" placeholder="0,00">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="category_id">Categoria</label>
+                <select id="category_id" name="category_id">
+                    <option value="">Selecione uma categoria</option>
+                    {% for category in categories %}
+                    <option value="{{ category.id }}" {% if transaction and transaction.category_id == category.id %}selected{% endif %}>
+                        {{ category.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="date">Data *</label>
+                <input type="date" id="date" name="date" required value="{{ transaction.date.strftime('%Y-%m-%d') if transaction else today }}">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="checkbox-label recurring-option">
+                <input type="checkbox" id="is_recurring" name="is_recurring" value="1" {% if transaction and transaction.is_recurring %}checked{% endif %}>
+                <span class="checkbox-custom"></span>
+                <span class="checkbox-text">
+                    <strong>Transação Mensal</strong>
+                    <small>Marque se esta {{ 'receita' if tipo == 'receita' else 'despesa' }} se repete todo mês</small>
+                </span>
+            </label>
+        </div>
+
+        <div class="form-group">
+            <label for="description">Descrição</label>
+            <textarea id="description" name="description" rows="3" placeholder="Adicione uma observação (opcional)">{{ transaction.description if transaction else '' }}</textarea>
+        </div>
+
+        <div class="form-actions">
+            <a href="{{ url_for('transactions.receitas' if tipo == 'receita' else 'transactions.despesas') }}" class="btn btn-secondary">Cancelar</a>
+            <button type="submit" class="btn btn-primary">
+                {{ 'Salvar Alterações' if transaction else 'Adicionar' }}
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

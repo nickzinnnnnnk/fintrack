@@ -1,0 +1,46 @@
+{% extends "dashboard_base.html" %}
+
+{% block title %}FinTrack - {{ 'Editar' if piggy_bank else 'Novo' }} Cofrinho{% endblock %}
+
+{% block dashboard_content %}
+<div class="content-header">
+    <h2>{{ 'Editar' if piggy_bank else 'Novo' }} Cofrinho</h2>
+    <p class="welcome-text">{{ 'Atualize os dados do seu cofrinho' if piggy_bank else 'Crie um novo cofrinho para guardar dinheiro' }}</p>
+</div>
+
+<div class="form-container">
+    <form method="POST" class="data-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="name">Nome do Cofrinho *</label>
+                <input type="text" id="name" name="name" required value="{{ piggy_bank.name if piggy_bank else '' }}" placeholder="Ex: Meu Computador, Viagem, Reserva">
+            </div>
+
+            <div class="form-group">
+                <label for="target_value">Objetivo (R$) *</label>
+                <input type="number" id="target_value" name="target_value" step="0.01" min="0.01" required value="{{ "%.2f"|format(piggy_bank.target_value) if piggy_bank else '' }}" placeholder="0,00">
+            </div>
+        </div>
+
+        {% if not piggy_bank %}
+        <div class="form-group">
+            <label for="current_value">Valor Inicial (R$)</label>
+            <input type="number" id="current_value" name="current_value" step="0.01" min="0" value="0" placeholder="0,00">
+        </div>
+        {% endif %}
+
+        <div class="form-group">
+            <label for="description">Descrição (Opcional)</label>
+            <textarea id="description" name="description" rows="3" placeholder="Para que você está guardando esse dinheiro?">{{ piggy_bank.description if piggy_bank else '' }}</textarea>
+        </div>
+
+        <div class="form-actions">
+            <a href="{{ url_for('piggybanks.index') }}" class="btn btn-secondary">Cancelar</a>
+            <button type="submit" class="btn btn-primary">
+                {{ 'Salvar Alterações' if piggy_bank else 'Criar Cofrinho' }}
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

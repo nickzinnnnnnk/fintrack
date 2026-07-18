@@ -1,0 +1,358 @@
+{% extends "dashboard_base.html" %}
+
+{% block title %}FinTrack - Dashboard{% endblock %}
+
+{% block dashboard_content %}
+<div class="content-header">
+    <div class="header-row">
+        <div>
+            <h2>Dashboard</h2>
+            <p class="welcome-text">Bem-vindo de volta, {{ current_user.username }}!</p>
+        </div>
+        <div class="filter-group">
+            <a href="?period=today" class="filter-btn {% if data.period == 'today' %}active{% endif %}">Hoje</a>
+            <a href="?period=week" class="filter-btn {% if data.period == 'week' %}active{% endif %}">7 dias</a>
+            <a href="?period=month" class="filter-btn {% if data.period == 'month' %}active{% endif %}">Mês</a>
+            <a href="?period=6months" class="filter-btn {% if data.period == '6months' %}active{% endif %}">6 meses</a>
+            <a href="?period=year" class="filter-btn {% if data.period == 'year' %}active{% endif %}">Ano</a>
+        </div>
+    </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="patrimony-cards">
+    <div class="patrimony-card patrimony-total">
+        <div class="patrimony-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                <path d="M2 17l10 5 10-5"></path>
+                <path d="M2 12l10 5 10-5"></path>
+            </svg>
+        </div>
+        <div class="patrimony-content">
+            <span class="patrimony-label">Patrimônio Total</span>
+            <span class="patrimony-value">R$ {{ "%.2f"|format(data.patrimonio_total) }}</span>
+        </div>
+    </div>
+
+    <div class="patrimony-card patrimony-guardado">
+        <div class="patrimony-icon">
+            <span style="font-size: 24px;">🐷</span>
+        </div>
+        <div class="patrimony-content">
+            <span class="patrimony-label">Dinheiro Guardado</span>
+            <span class="patrimony-value">R$ {{ "%.2f"|format(data.total_guardado) }}</span>
+        </div>
+    </div>
+
+    <div class="patrimony-card patrimony-disponivel">
+        <div class="patrimony-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+                <line x1="1" y1="10" x2="23" y2="10"></line>
+            </svg>
+        </div>
+        <div class="patrimony-content">
+            <span class="patrimony-label">Saldo Disponível</span>
+            <span class="patrimony-value {{ 'positive' if data.saldo_disponivel >= 0 else 'negative' }}">R$ {{ "%.2f"|format(data.saldo_disponivel) }}</span>
+        </div>
+    </div>
+</div>
+
+<div class="summary-cards">
+    <div class="card card-saldo">
+        <div class="card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+                <line x1="1" y1="10" x2="23" y2="10"></line>
+            </svg>
+        </div>
+        <div class="card-content">
+            <span class="card-label">Saldo</span>
+            <span class="card-value {{ 'positive' if data.saldo >= 0 else 'negative' }}">R$ {{ "%.2f"|format(data.saldo) }}</span>
+            {% if data.saldo_change is not none %}
+            <span class="card-change {{ 'positive' if data.saldo_change >= 0 else 'negative' }}">
+                {{ '+' if data.saldo_change >= 0 else '' }}{{ "%.1f"|format(data.saldo_change) }}%
+            </span>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card card-receitas">
+        <div class="card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                <polyline points="17 6 23 6 23 12"></polyline>
+            </svg>
+        </div>
+        <div class="card-content">
+            <span class="card-label">Receitas</span>
+            <span class="card-value positive">R$ {{ "%.2f"|format(data.receitas) }}</span>
+            {% if data.receitas_change is not none %}
+            <span class="card-change {{ 'positive' if data.receitas_change >= 0 else 'negative' }}">
+                {{ '+' if data.receitas_change >= 0 else '' }}{{ "%.1f"|format(data.receitas_change) }}%
+            </span>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card card-despesas">
+        <div class="card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="23 18 13.5 8.5 8.5 13.5 1 6"></polyline>
+                <polyline points="17 18 23 18 23 12"></polyline>
+            </svg>
+        </div>
+        <div class="card-content">
+            <span class="card-label">Despesas</span>
+            <span class="card-value negative">R$ {{ "%.2f"|format(data.despesas) }}</span>
+            {% if data.despesas_change is not none %}
+            <span class="card-change {{ 'positive' if data.despesas_change <= 0 else 'negative' }}">
+                {{ '+' if data.despesas_change >= 0 else '' }}{{ "%.1f"|format(data.despesas_change) }}%
+            </span>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card card-economia">
+        <div class="card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                <polyline points="17 6 23 6 23 12"></polyline>
+            </svg>
+        </div>
+        <div class="card-content">
+            <span class="card-label">Economia</span>
+            <span class="card-value {{ 'positive' if data.economia >= 0 else 'negative' }}">R$ {{ "%.2f"|format(data.economia) }}</span>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Section -->
+<div class="charts-section">
+    <!-- Receitas x Despesas -->
+    <div class="chart-card">
+        <h3 class="chart-title">Receitas x Despesas</h3>
+        <div class="chart-container">
+            <canvas id="chartReceitasDespesas"></canvas>
+        </div>
+    </div>
+
+    <!-- Despesas por Categoria -->
+    <div class="chart-card">
+        <h3 class="chart-title">Despesas por Categoria</h3>
+        <div class="chart-container">
+            <canvas id="chartCategorias"></canvas>
+        </div>
+    </div>
+
+    <!-- Evolução do Saldo -->
+    <div class="chart-card chart-card-wide">
+        <h3 class="chart-title">Evolução do Saldo</h3>
+        <div class="chart-container chart-container-wide">
+            <canvas id="chartSaldo"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Transactions -->
+<div class="transactions-section">
+    <div class="transactions-card">
+        <h3 class="chart-title">Últimas Movimentações</h3>
+        <div class="transactions-list">
+            {% if data.ultimas_movimentacoes %}
+                {% for mov in data.ultimas_movimentacoes %}
+                <div class="transaction-item">
+                    <div class="transaction-info">
+                        <span class="transaction-desc">{{ mov.name }}</span>
+                        <span class="transaction-date">{{ mov.date.strftime('%d/%m/%Y') }}</span>
+                    </div>
+                    <span class="transaction-value {{ 'positive' if mov.type == 'receita' else 'negative' }}">
+                        {{ "+" if mov.type == "receita" else "-" }}R$ {{ "%.2f"|format(mov.value) }}
+                    </span>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                        </svg>
+                    </div>
+                    <p>Nenhuma movimentação encontrada</p>
+                    <span>Comece adicionando receitas ou despesas!</span>
+                    <div class="empty-actions">
+                        <a href="{{ url_for('transactions.add_receita') }}" class="btn btn-primary btn-sm">+ Receita</a>
+                        <a href="{{ url_for('transactions.add_despesa') }}" class="btn btn-secondary btn-sm">+ Despesa</a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Chart.js Configuration - Premium Theme
+    const chartColors = {
+        green: '#22C55E',
+        red: '#EF4444',
+        white: '#FFFFFF',
+        gray: '#555555',
+        lightGray: '#888888'
+    };
+
+    // Chart defaults
+    Chart.defaults.color = '#555555';
+    Chart.defaults.borderColor = '#1A1A1A';
+
+    // Receitas x Despesas Chart
+    const ctx1 = document.getElementById('chartReceitasDespesas').getContext('2d');
+    new Chart(ctx1, {
+        type: 'bar',
+        data: {
+            labels: {{ data.chart_labels|tojson }},
+            datasets: [
+                {
+                    label: 'Receitas',
+                    data: {{ data.chart_receitas|tojson }},
+                    backgroundColor: chartColors.green + '90',
+                    borderColor: chartColors.green,
+                    borderWidth: 1,
+                    borderRadius: 4
+                },
+                {
+                    label: 'Despesas',
+                    data: {{ data.chart_despesas|tojson }},
+                    backgroundColor: chartColors.red + '90',
+                    borderColor: chartColors.red,
+                    borderWidth: 1,
+                    borderRadius: 4
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top',
+                    labels: {
+                        usePointStyle: true,
+                        padding: 20,
+                        color: '#888888'
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: '#1A1A1A'
+                    },
+                    ticks: {
+                        color: '#555555',
+                        callback: function(value) {
+                            return 'R$ ' + value.toLocaleString('pt-BR');
+                        }
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    },
+                    ticks: {
+                        color: '#555555'
+                    }
+                }
+            }
+        }
+    });
+
+    // Categorias Chart
+    const ctx2 = document.getElementById('chartCategorias').getContext('2d');
+    const categoryColors = ['#22C55E', '#EF4444', '#888888', '#555555', '#333333', '#27C93F', '#16A34A', '#DC2626'];
+
+    new Chart(ctx2, {
+        type: 'doughnut',
+        data: {
+            labels: {{ data.category_labels|tojson }},
+            datasets: [{
+                data: {{ data.category_values|tojson }},
+                backgroundColor: categoryColors.slice(0, {{ data.category_labels|length }}),
+                borderWidth: 0,
+                hoverOffset: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'right',
+                    labels: {
+                        usePointStyle: true,
+                        padding: 12,
+                        color: '#888888'
+                    }
+                }
+            },
+            cutout: '65%'
+        }
+    });
+
+    // Saldo Evolution Chart
+    const ctx3 = document.getElementById('chartSaldo').getContext('2d');
+    new Chart(ctx3, {
+        type: 'line',
+        data: {
+            labels: {{ data.balance_labels|tojson }},
+            datasets: [{
+                label: 'Saldo Acumulado',
+                data: {{ data.balance_values|tojson }},
+                borderColor: '#FFFFFF',
+                backgroundColor: 'rgba(255, 255, 255, 0.05)',
+                fill: true,
+                tension: 0.4,
+                pointRadius: 3,
+                pointHoverRadius: 5,
+                pointBackgroundColor: '#FFFFFF',
+                pointBorderColor: '#0D0D0D',
+                pointBorderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    grid: {
+                        color: '#1A1A1A'
+                    },
+                    ticks: {
+                        color: '#555555',
+                        callback: function(value) {
+                            return 'R$ ' + value.toLocaleString('pt-BR');
+                        }
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    },
+                    ticks: {
+                        color: '#555555'
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

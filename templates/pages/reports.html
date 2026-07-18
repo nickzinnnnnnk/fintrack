@@ -1,0 +1,104 @@
+{% extends "dashboard_base.html" %}
+
+{% block title %}FinTrack - Relatórios{% endblock %}
+
+{% block dashboard_content %}
+<div class="content-header">
+    <h2>Relatórios</h2>
+    <p class="welcome-text">Resumo financeiro de {{ data.month_name }}</p>
+</div>
+
+<div class="reports-grid">
+    <!-- Resumo do Mês -->
+    <div class="report-card">
+        <div class="report-icon report-icon-blue">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+        </div>
+        <div class="report-content">
+            <span class="report-label">Mês Atual</span>
+            <span class="report-value">{{ data.month_name }}</span>
+        </div>
+    </div>
+
+    <!-- Total Recebido -->
+    <div class="report-card">
+        <div class="report-icon report-icon-green">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                <polyline points="17 6 23 6 23 12"></polyline>
+            </svg>
+        </div>
+        <div class="report-content">
+            <span class="report-label">Total Recebido</span>
+            <span class="report-value positive">R$ {{ "%.2f"|format(data.total_receitas) }}</span>
+        </div>
+    </div>
+
+    <!-- Total Gasto -->
+    <div class="report-card">
+        <div class="report-icon report-icon-red">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="23 18 13.5 8.5 8.5 13.5 1 6"></polyline>
+                <polyline points="17 18 23 18 23 12"></polyline>
+            </svg>
+        </div>
+        <div class="report-content">
+            <span class="report-label">Total Gasto</span>
+            <span class="report-value negative">R$ {{ "%.2f"|format(data.total_despesas) }}</span>
+        </div>
+    </div>
+
+    <!-- Saldo -->
+    <div class="report-card">
+        <div class="report-icon report-icon-purple">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                <path d="M2 17l10 5 10-5"></path>
+                <path d="M2 12l10 5 10-5"></path>
+            </svg>
+        </div>
+        <div class="report-content">
+            <span class="report-label">Saldo do Mês</span>
+            <span class="report-value {{ 'positive' if data.saldo >= 0 else 'negative' }}">R$ {{ "%.2f"|format(data.saldo) }}</span>
+        </div>
+    </div>
+
+    <!-- Categoria com Maior Gasto -->
+    <div class="report-card report-card-wide">
+        <div class="report-icon report-icon-orange">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+                <line x1="7" y1="7" x2="7.01" y2="7"></line>
+            </svg>
+        </div>
+        <div class="report-content">
+            <span class="report-label">Maior Gasto</span>
+            <span class="report-value">{{ data.top_category }}</span>
+            {% if data.top_category != 'Nenhuma' %}
+            <span class="report-sub">R$ {{ "%.2f"|format(data.top_category_value) }}</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Melhor Mês -->
+    <div class="report-card report-card-wide">
+        <div class="report-icon report-icon-gold">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+        </div>
+        <div class="report-content">
+            <span class="report-label">Melhor Mês</span>
+            <span class="report-value">{{ data.best_month|capitalize }}</span>
+            {% if data.best_balance > 0 %}
+            <span class="report-sub positive">R$ {{ "%.2f"|format(data.best_balance) }} de saldo</span>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

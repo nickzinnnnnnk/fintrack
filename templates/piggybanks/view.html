@@ -1,0 +1,101 @@
+{% extends "dashboard_base.html" %}
+
+{% block title %}FinTrack - {{ piggy_bank.name }}{% endblock %}
+
+{% block dashboard_content %}
+<div class="content-header">
+    <div class="header-row">
+        <div>
+            <a href="{{ url_for('piggybanks.index') }}" class="back-link">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+                Voltar
+            </a>
+            <h2>{{ piggy_bank.name }}</h2>
+        </div>
+    </div>
+</div>
+
+<div class="piggy-detail-grid">
+    <!-- Informações do Cofrinho -->
+    <div class="piggy-detail-card">
+        <div class="piggy-detail-header">
+            <div class="piggy-icon-large">🐷</div>
+            <h3>{{ piggy_bank.name }}</h3>
+        </div>
+
+        <div class="piggy-detail-values">
+            <div class="piggy-detail-item">
+                <span class="piggy-detail-label">Valor Guardado</span>
+                <span class="piggy-detail-value saved">R$ {{ "%.2f"|format(piggy_bank.current_value) }}</span>
+            </div>
+            <div class="piggy-detail-item">
+                <span class="piggy-detail-label">Objetivo</span>
+                <span class="piggy-detail-value target">R$ {{ "%.2f"|format(piggy_bank.target_value) }}</span>
+            </div>
+            <div class="piggy-detail-item">
+                <span class="piggy-detail-label">Progresso</span>
+                <span class="piggy-detail-value">{{ "%.1f"|format(piggy_bank.progress) }}%</span>
+            </div>
+        </div>
+
+        <div class="progress-bar progress-bar-lg">
+            <div class="progress-fill" style="width: {{ piggy_bank.progress }}%"></div>
+        </div>
+
+        {% if piggy_bank.description %}
+        <div class="piggy-detail-description">
+            <span class="piggy-detail-label">Descrição</span>
+            <p>{{ piggy_bank.description }}</p>
+        </div>
+        {% endif %}
+
+        <div class="piggy-detail-meta">
+            <span>Criado em: {{ piggy_bank.created_at.strftime('%d/%m/%Y') }}</span>
+        </div>
+    </div>
+
+    <!-- Ações -->
+    <div class="piggy-actions-card">
+        <!-- Adicionar Dinheiro -->
+        <div class="piggy-action-section">
+            <h4 class="piggy-action-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                Adicionar Dinheiro
+            </h4>
+            <form action="{{ url_for('piggybanks.add_money', id=piggy_bank.id) }}" method="POST" class="piggy-action-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="form-group">
+                    <input type="number" name="amount" step="0.01" min="0.01" required placeholder="Valor para adicionar">
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">
+                    Adicionar
+                </button>
+            </form>
+        </div>
+
+        <!-- Retirar Dinheiro -->
+        <div class="piggy-action-section">
+            <h4 class="piggy-action-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                Retirar Dinheiro
+            </h4>
+            <form action="{{ url_for('piggybanks.withdraw_money', id=piggy_bank.id) }}" method="POST" class="piggy-action-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="form-group">
+                    <input type="number" name="amount" step="0.01" min="0.01" max="{{ piggy_bank.current_value }}" required placeholder="Valor para retirar">
+                </div>
+                <button type="submit" class="btn btn-secondary btn-full">
+                    Retirar
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

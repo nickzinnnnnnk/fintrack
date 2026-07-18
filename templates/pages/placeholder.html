@@ -1,0 +1,25 @@
+{% extends "dashboard_base.html" %}
+
+{% block title %}FinTrack - {{ title }}{% endblock %}
+
+{% block dashboard_content %}
+<div class="content-header">
+    <h2>{{ title }}</h2>
+    <p class="welcome-text">Em breve nesta versão</p>
+</div>
+
+<div class="placeholder-content">
+    <div class="placeholder-card">
+        <div class="placeholder-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="64" height="64">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+        </div>
+        <h3>{{ title }}</h3>
+        <p>Esta funcionalidade estará disponível em uma próxima versão do FinTrack.</p>
+        <span class="placeholder-version">Versão em desenvolvimento</span>
+    </div>
+</div>
+{% endblock %}

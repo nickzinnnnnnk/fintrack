@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}FinTrack - Login{% endblock %}
+{% block body_class %}login-page{% endblock %}
+
+{% block content %}
+<div class="login-background">
+    <!-- Cloud/Smoke Animation -->
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="cloud cloud-3"></div>
+
+    <!-- Floating Symbols -->
+    <div class="floating-symbols">
+        <span class="symbol symbol-1">₿</span>
+        <span class="symbol symbol-2">$</span>
+        <span class="symbol symbol-3">R$</span>
+        <span class="symbol symbol-4">🪙</span>
+        <span class="symbol symbol-5">$</span>
+        <span class="symbol symbol-6">₿</span>
+        <span class="symbol symbol-7">R$</span>
+        <span class="symbol symbol-8">💰</span>
+        <span class="symbol symbol-9">$</span>
+        <span class="symbol symbol-10">📈</span>
+        <span class="symbol symbol-11">🪙</span>
+        <span class="symbol symbol-12">₿</span>
+    </div>
+
+    <!-- Login Window -->
+    <div class="login-window">
+        <!-- macOS Dots -->
+        <div class="window-dots">
+            <span class="dot dot-red"></span>
+            <span class="dot dot-yellow"></span>
+            <span class="dot dot-green"></span>
+        </div>
+
+        <!-- Window Content -->
+        <div class="window-content">
+            <div class="auth-header">
+                <h1 class="logo">FinTrack</h1>
+                <p class="auth-subtitle">Gerencie suas finanças com inteligência</p>
+            </div>
+
+            <form method="POST" class="auth-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="form-group">
+                    <label for="username">Usuário</label>
+                    <input type="text" id="username" name="username" required placeholder="Digite seu usuário">
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Senha</label>
+                    <input type="password" id="password" name="password" required placeholder="Digite sua senha">
+                </div>
+
+                <div class="form-options">
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="remember">
+                        <span>Lembrar de mim</span>
+                    </label>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full">Entrar</button>
+            </form>
+
+            <div class="auth-footer">
+                <p>Não tem uma conta? <a href="{{ url_for('auth.register') }}">Cadastre-se</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

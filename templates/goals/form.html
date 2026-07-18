@@ -1,0 +1,55 @@
+{% extends "dashboard_base.html" %}
+
+{% block title %}FinTrack - {{ 'Editar' if goal else 'Nova' }} Meta{% endblock %}
+
+{% block dashboard_content %}
+<div class="content-header">
+    <h2>{{ 'Editar' if goal else 'Nova' }} Meta Financeira</h2>
+    <p class="welcome-text">{{ 'Atualize os dados da sua meta' if goal else 'Defina um novo objetivo financeiro' }}</p>
+</div>
+
+<div class="form-container">
+    <form method="POST" class="data-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="name">Nome da Meta *</label>
+                <input type="text" id="name" name="name" required value="{{ goal.name if goal else '' }}" placeholder="Ex: Computador novo, Viagem, Reserva">
+            </div>
+
+            <div class="form-group">
+                <label for="target_value">Valor Desejado (R$) *</label>
+                <input type="number" id="target_value" name="target_value" step="0.01" min="0.01" required value="{{ "%.2f"|format(goal.target_value) if goal else '' }}" placeholder="0,00">
+            </div>
+        </div>
+
+        <div class="form-row">
+            {% if goal %}
+            <div class="form-group">
+                <label for="current_value">Valor Atual (R$)</label>
+                <input type="number" id="current_value" name="current_value" step="0.01" min="0" value="{{ "%.2f"|format(goal.current_value) }}" placeholder="0,00">
+            </div>
+            {% else %}
+            <div class="form-group">
+                <label for="deadline">Prazo (Opcional)</label>
+                <input type="date" id="deadline" name="deadline" value="{{ goal.deadline.strftime('%Y-%m-%d') if goal and goal.deadline else '' }}">
+            </div>
+            {% endif %}
+
+            {% if goal %}
+            <div class="form-group">
+                <label for="deadline">Prazo (Opcional)</label>
+                <input type="date" id="deadline" name="deadline" value="{{ goal.deadline.strftime('%Y-%m-%d') if goal and goal.deadline else '' }}">
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="form-actions">
+            <a href="{{ url_for('goals.index') }}" class="btn btn-secondary">Cancelar</a>
+            <button type="submit" class="btn btn-primary">
+                {{ 'Salvar Alterações' if goal else 'Criar Meta' }}
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
