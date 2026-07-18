@@ -136,3 +136,6 @@ MIT License
 ---
 
 Desenvolvido com ❤️ para ajudar você a controlar suas finanças.
+=======
+# fintrack
+ Sistema de gerenciamento financeiro, feito com IA
