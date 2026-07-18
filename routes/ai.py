@@ -132,29 +132,47 @@ def chat():
         'projection': "Com base no histórico dos últimos meses, faça uma projeção para os próximos 2-3 meses. Estime receitas, despesas e saldo. Seja realista."
     }
 
-    system_message = f"""{SYSTEM_PROMPT}
+    ctx = financial_context
+    cat_lines = chr(10).join(
+        "- {}: R$ {:,.2f}".format(cat, val) for cat, val in ctx['despesas_por_categoria'].items()
+    ) or "- Sem dados"
+    desp_lines = chr(10).join(
+        "- {}: R$ {:,.2f} ({})".format(d["nome"], d["valor"], d["data"]) for d in ctx['top_despesas']
+    ) or "- Sem dados"
+    hist_lines = chr(10).join(
+        "- {}: Receitas R$ {:,.2f} | Despesas R$ {:,.2f}".format(h["mes"], h["receitas"], h["despesas"]) for h in ctx['historico']
+    ) or "- Sem historico"
+    cof_lines = chr(10).join(
+        "- {}: R$ {:,.2f} de R$ {:,.2f} ({}%)".format(c["nome"], c["atual"], c["meta"], c["progresso"]) for c in ctx['cofrinhos']
+    ) or "- Sem cofrinhos"
 
-DADOS FINANCEIROS DO USUÁRIO ({financial_context['username']}) - Período: {financial_context['periodo']}:
-
-RESUMO DO MÊS:
-- Receitas: R$ {financial_context['resumo']['receitas']:,.2f}
-- Despesas: R$ {financial_context['resumo']['despesas']:,.2f}
-- Saldo: R$ {financial_context['resumo']['saldo']:,.2f}
-- Total de transações: {financial_context['qtd_transacoes_mes']}
-
-DESPESAS POR CATEGORIA:
-{chr(10).join(f'- {cat}: R$ {val:,.2f}' for cat, val in financial_context['despesas_por_categoria'].items()) or '- Sem dados'}
-
-TOP 5 MAIORES DESPESAS:
-{chr(10).join(f'- {d["nome"]}: R$ {d["valor"]:,.2f} ({d["data"]})' for d in financial_context['top_despesas']) or '- Sem dados'}
-
-HISTÓRICO RECENTE:
-{chr(10).join(f'- {h["mes"]}: Receitas R$ {h["receitas"]:,.2f} | Despesas R$ {h["despesas"]:,.2f}' for h in financial_context['historico']) or '- Sem histórico'}
-
-COFRINHOS:
-{chr(10).join(f'- {c["nome"]}: R$ {c["atual"]:,.2f} de R$ {c["meta"]:,.2f} ({c["progresso"]}%)' for c in financial_context['cofrinhos']) or '- Sem cofrinhos'}
-
-INSTRUÇÃO: {mode_prompts.get(mode, mode_prompts['chat'])}"""
+    system_message = (
+        "{}\n\n"
+        "DADOS FINANCEIROS DO USUARIO ({}) - Periodo: {}:\n\n"
+        "RESUMO DO MES:\n"
+        "- Receitas: R$ {:,.2f}\n"
+        "- Despesas: R$ {:,.2f}\n"
+        "- Saldo: R$ {:,.2f}\n"
+        "- Total de transacoes: {}\n\n"
+        "DESPESAS POR CATEGORIA:\n{}\n\n"
+        "TOP 5 MAIORES DESPESAS:\n{}\n\n"
+        "HISTORICO RECENTE:\n{}\n\n"
+        "COFRINHOS:\n{}\n\n"
+        "INSTRUCAO: {}"
+    ).format(
+        SYSTEM_PROMPT,
+        ctx['username'],
+        ctx['periodo'],
+        ctx['resumo']['receitas'],
+        ctx['resumo']['despesas'],
+        ctx['resumo']['saldo'],
+        ctx['qtd_transacoes_mes'],
+        cat_lines,
+        desp_lines,
+        hist_lines,
+        cof_lines,
+        mode_prompts.get(mode, mode_prompts['chat'])
+    )
 
     if 'chat_history' not in session:
         session['chat_history'] = []
@@ -217,31 +235,48 @@ def quick_actions():
     action = data.get('action', '')
     financial_context = get_user_financial_context()
 
+    username = financial_context['username']
+    receitas = financial_context['resumo']['receitas']
+    despesas = financial_context['resumo']['despesas']
+    saldo = financial_context['resumo']['saldo']
+    top_despesas = financial_context['top_despesas']
+    cofrinhos = financial_context['cofrinhos']
+    categorias = financial_context['despesas_por_categoria']
+
+    despesas_text = chr(10).join(
+        "- {}: R$ {:,.2f}".format(d["nome"], d["valor"]) for d in top_despesas
+    ) or "- Sem dados"
+    categorias_text = ", ".join(categorias.keys()) if categorias else "N/A"
+
     action_map = {
-        'health_check': f"""Analise a saúde financeira de {financial_context['username']} com base nestes dados:
-Receitas: R$ {financial_context['resumo']['receitas']:,.2f}
-Despesas: R$ {financial_context['resumo']['despesas']:,.2f}
-Saldo: R$ {financial_context['resumo']['saldo']:,.2f}
+        'health_check': (
+            "Analise a saude financeira de {} com base nestes dados:\n"
+            "Receitas: R$ {:,.2f}\n"
+            "Despesas: R$ {:,.2f}\n"
+            "Saldo: R$ {:,.2f}\n\n"
+            "De uma nota de 1 a 10 e explique brevemente por que. Seja direto."
+        ).format(username, receitas, despesas, saldo),
 
-Dê uma nota de 1 a 10 e explique brevemente por quê. Seja direto.""",
+        'biggest_expense': (
+            "As maiores despesas de {} este mes sao:\n"
+            "{}\n\n"
+            "Esses valores sao preocupantes? O que fazer sobre isso? Responda em 2-3 frases."
+        ).format(username, despesas_text),
 
-        'biggest_expense': f"As maiores despesas de {financial_context['username']} este mês são:
-{chr(10).join(f'- {d['nome']}: R$ {d['valor']:,.2f}' for d in financial_context['top_despesas'])}
+        'savings_tip': (
+            "De uma dica rapida e especifica de economia para {}.\n"
+            "Despesas do mes: R$ {:,.2f}\n"
+            "Cofrinhos: {} ativos\n\n"
+            "Seja pratico e objetivo, maximo 3 frases."
+        ).format(username, despesas, len(cofrinhos)),
 
-Esses valores são preocupantes? O que fazer sobre isso? Responda em 2-3 frases.",
-
-        'savings_tip': f"Dê uma dica rápida e específica de economia para {financial_context['username']}.
-Despesas do mês: R$ {financial_context['resumo']['despesas']:,.2f}
-Cofrinhos: {len(financial_context['cofrinhos'])} ativos
-
-Seja prático e objetivo, máximo 3 frases.",
-
-        'monthly_review': f"Faça um mini review do mês de {financial_context['username']}:
-Receitas: R$ {financial_context['resumo']['receitas']:,.2f}
-Despesas: R$ {financial_context['resumo']['despesas']:,.2f}
-Categorias com mais gasto: {', '.join(financial_context['despesas_por_categoria'].keys()) if financial_context['despesas_por_categoria'] else 'N/A'}
-
-Resuma em 4-5 linhas com pontos positivos e negativos."
+        'monthly_review': (
+            "Faca um mini review do mes de {}:\n"
+            "Receitas: R$ {:,.2f}\n"
+            "Despesas: R$ {:,.2f}\n"
+            "Categorias com mais gasto: {}\n\n"
+            "Resuma em 4-5 linhas com pontos positivos e negativos."
+        ).format(username, receitas, despesas, categorias_text)
     }
 
     prompt = action_map.get(action)
