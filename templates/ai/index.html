@@ -2,6 +2,10 @@
 
 {% block title %}FinTrack - Assistente IA{% endblock %}
 
+{% block head %}
+<meta name="csrf-token" content="{{ csrf_token() }}">
+{% endblock %}
+
 {% block dashboard_content %}
 <div class="ai-page">
     <div class="ai-header">
@@ -387,6 +391,8 @@
 </style>
 
 <script>
+const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+
 let currentMode = 'chat';
 let isProcessing = false;
 
@@ -498,7 +504,10 @@ async function sendMessage() {
     try {
         const response = await fetch('/ai/chat', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken
+            },
             body: JSON.stringify({ message, mode: currentMode })
         });
 
@@ -530,7 +539,10 @@ async function quickAction(action) {
     try {
         const response = await fetch('/ai/quick-actions', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken
+            },
             body: JSON.stringify({ action })
         });
 
@@ -552,7 +564,10 @@ async function quickAction(action) {
 
 async function clearChat() {
     try {
-        await fetch('/ai/clear', { method: 'POST' });
+        await fetch('/ai/clear', {
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrfToken }
+        });
         chatMessages.innerHTML = '';
         addMessage('Olá! Sou seu assistente financeiro. Como posso te ajudar hoje?');
     } catch (error) {
