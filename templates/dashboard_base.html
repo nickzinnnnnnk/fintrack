@@ -45,6 +45,13 @@
                 </svg>
                 <span>Cofrinhos</span>
             </a>
+            <a href="{{ url_for('ai.index') }}" class="nav-item {% if request.endpoint and 'ai' in request.endpoint %}active{% endif %}">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z"></path>
+                    <path d="M12 6v6l4 2"></path>
+                </svg>
+                <span>IA</span>
+            </a>
             <a href="{{ url_for('pages.reports') }}" class="nav-item {% if request.endpoint == 'pages.reports' %}active{% endif %}">
                 <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <line x1="18" y1="20" x2="18" y2="10"></line>

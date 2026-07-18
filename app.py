@@ -10,16 +10,16 @@ from models.user import User
 def create_app(config_name=None):
     if config_name is None:
         config_name = os.getenv('FLASK_ENV', 'development')
-    
+
     app = Flask(__name__)
     app.config.from_object(config[config_name])
-    
+
     # Initialize extensions
     db.init_app(app)
-    
+
     # CSRF Protection
     csrf = CSRFProtect(app)
-    
+
     # Login Manager
     login_manager = LoginManager()
     login_manager.init_app(app)
@@ -27,11 +27,11 @@ def create_app(config_name=None):
     login_manager.login_message = 'Por favor, faça login para acessar.'
     login_manager.login_message_category = 'info'
     login_manager.session_protection = 'strong'
-    
+
     @login_manager.user_loader
     def load_user(user_id):
         return User.query.get(int(user_id))
-    
+
     # Register blueprints
     from routes.auth import auth_bp
     from routes.dashboard import dashboard_bp
@@ -39,18 +39,20 @@ def create_app(config_name=None):
     from routes.categories import categories_bp
     from routes.pages import pages_bp
     from routes.piggybanks import piggybanks_bp
-    
+    from routes.ai import ai_bp
+
     app.register_blueprint(auth_bp)
     app.register_blueprint(dashboard_bp)
     app.register_blueprint(transactions_bp)
     app.register_blueprint(categories_bp)
     app.register_blueprint(pages_bp)
     app.register_blueprint(piggybanks_bp)
-    
+    app.register_blueprint(ai_bp)
+
     # Create database tables
     with app.app_context():
         db.create_all()
-    
+
     # Security Headers
     @app.after_request
     def set_security_headers(response):
@@ -59,7 +61,7 @@ def create_app(config_name=None):
         response.headers['X-XSS-Protection'] = '1; mode=block'
         response.headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains'
         return response
-    
+
     return app
 
 
